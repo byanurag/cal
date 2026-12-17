@@ -7,8 +7,7 @@
 
 int main(int argc, char **argv)
 {
-    time_t now = time(NULL);
-    struct tm today = *localtime(&now), tm = {.tm_mday = 1};
+    struct tm today = *localtime(&(time_t){time(NULL)});
     char buf[32], *e1 = "", *e2 = "";
 
     if (argc == 2 && !strcmp(argv[1], "date")) {
@@ -21,9 +20,10 @@ int main(int argc, char **argv)
         puts("usage: cal [month [year]] | cal date | cal help");
         return argc != 2 || strcmp(argv[1], "help");
     }
-    tm.tm_mon = m - 1, tm.tm_year = y - 1900;
+    struct tm tm = {.tm_mday = 1, .tm_mon = m - 1, .tm_year = y - 1900};
     timegm(&tm);  /* fills in tm_wday, the weekday of the 1st */
-    int days = m == 2 ? 28 + (y % 4 == 0 && (y % 100 || y % 400 == 0)) : 30 + ((m + m / 8) & 1);
+    int leap = y % 4 == 0 && (y % 100 || y % 400 == 0);
+    int days = m == 2 ? 28 + leap : 31 - (m == 4 || m == 6 || m == 9 || m == 11);
     int hl = isatty(1) && m == today.tm_mon + 1 && y == today.tm_year + 1900;
     strftime(buf, sizeof buf, "%B %Y", &tm);
     printf("%*s%s\nSu Mo Tu We Th Fr Sa\n%*s", (20 - (int)strlen(buf)) / 2, "", buf, 3 * tm.tm_wday, "");
